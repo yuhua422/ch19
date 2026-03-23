@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>114 國語 2下 閱讀測驗完整版</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #818cf8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: "Microsoft JhengHei", -apple-system, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg);
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        @media (min-width: 768px) { body { flex-direction: row; } }
+
+        nav {
+            width: 100%;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 15px;
+            box-sizing: border-box;
+            z-index: 10;
+        }
+
+        @media (min-width: 768px) {
+            nav { width: 320px; height: 100vh; position: sticky; top: 0; overflow-y: auto; border-right: 1px solid #e2e8f0; }
+        }
+
+        .nav-header { padding: 15px; margin-bottom: 15px; border-radius: 12px; background: linear-gradient(135deg, #4f46e5, #818cf8); color: white; }
+        .nav-header h2 { margin: 0; font-size: 1.2rem; }
+
+        .nav-group-title {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 800;
+            margin: 20px 0 8px 10px;
+            padding-left: 5px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .nav-btn {
+            display: block; width: 100%; padding: 12px 15px; margin-bottom: 4px;
+            text-align: left; border: 1px solid transparent; background: transparent;
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+            font-size: 14px; color: var(--text-muted);
+        }
+        .nav-btn:hover { background: #f1f5f9; color: var(--primary); }
+        .nav-btn.active { background: #eff6ff; color: var(--primary); font-weight: bold; border-color: #dbeafe; }
+
+        main { flex: 1; padding: 20px; max-width: 900px; margin: 0 auto; width: 100%; box-sizing: border-box; }
+
+        .card {
+            background: var(--card-bg); padding: 25px; border-radius: 20px;
+            margin-bottom: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+        }
+
+        .question-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px; }
+        .q-num { background: var(--primary); color: white; min-width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; }
+        .q-text { font-size: 1.1rem; line-height: 1.6; font-weight: 600; margin: 0; flex: 1; }
+        .level-tag { font-size: 11px; padding: 2px 8px; border-radius: 4px; background: #f1f5f9; color: #64748b; }
+
+        .option-btn {
+            display: block; width: 100%; padding: 15px 20px; margin-top: 10px;
+            text-align: left; border: 2px solid #f1f5f9; background: #ffffff;
+            border-radius: 12px; cursor: pointer; font-size: 16px; transition: 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { border-color: var(--secondary); background: #f8fafc; }
+        .option-btn.correct { background: #dcfce7 !important; border-color: var(--success) !important; color: #166534; font-weight: bold; }
+        .option-btn.incorrect { background: #fee2e2 !important; border-color: var(--danger) !important; color: #991b1b; }
+
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 12px; display: none; font-weight: bold; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .result-view { text-align: center; padding: 40px 20px; }
+        .score-num { font-size: 64px; font-weight: 900; color: var(--text-main); }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0; }
+        .stat-card { padding: 15px; border-radius: 18px; background: #f8fafc; border: 1px solid #e2e8f0; }
+
+        .action-btn {
+            width: 100%; padding: 18px; background: var(--primary); color: white;
+            border: none; border-radius: 15px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; transition: 0.2s; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            margin-top: 20px;
+        }
+        .action-btn:hover { background: #4338ca; transform: translateY(-2px); }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-header">
+        <h2>國語 2下 閱讀題庫</h2>
+    </div>
+    <div id="nav-list"></div>
+</nav>
+
+<main id="app">
+    <div id="welcome" class="card" style="text-align:center; padding:80px 20px;">
+        <div style="font-size:80px; margin-bottom:20px;">📖</div>
+        <h1>114 國語 2下 閱讀測驗</h1>
+        <p>請從左側選擇課次開始測驗。</p>
+        <p style="color:var(--text-muted); font-size:14px;">題庫來源：114學年度進階擴充版</p>
+    </div>
+
+    <div id="quiz-area" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <h2 id="quiz-title" style="margin:0; color:var(--primary);"></h2>
+            <span id="quiz-count" style="background:#e0e7ff; color:var(--primary); padding:5px 15px; border-radius:20px; font-weight:bold;"></span>
+        </div>
+        <div id="questions"></div>
+        <button id="submit-btn" class="action-btn">提交測驗</button>
+    </div>
+
+    <div id="results-area" class="hidden">
+        <div class="card result-view">
+            <h2 id="result-msg">測驗結果</h2>
+            <div style="margin:20px 0;">
+                <span id="score-val" class="score-num">0</span><span style="font-size:24px;">分</span>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">答對 <span id="stat-correct" style="color:var(--success); font-weight:bold;">0</span> 題</div>
+                <div class="stat-card">錯誤 <span id="stat-wrong" style="color:var(--danger); font-weight:bold;">0</span> 次</div>
+            </div>
+            <button class="action-btn" onclick="location.reload()">返回選單</button>
+        </div>
+    </div>
+</main>
+
+<script>
+const WEIGHTS = { "直接提取": 10, "直接推斷": 12, "詮釋整合": 15, "比較評估": 20 };
+
+const quizData = [
+    { type: 'group', title: '第一單元：大自然的旅行' },
+    { id: 'L1', title: "L1 種子旅行真奇妙", questions: [
+        { q: "鬼針草的種子利用什麼特徵來旅行？", options: ["頂著小白傘", "刺又尖", "圓圓滾滾", "輕飄飄的"], ans: 1, level: "直接提取" },
+        { q: "文中提到的「狗巴士」和「貓公車」是指什麼？", options: ["動物造型的公車", "真的有貓狗在開車", "種子黏在動物身上移動", "玩具車"], ans: 2, level: "直接提取" },
+        { q: "昭和草種子旅行的動力來源是什麼？", options: ["腳踏車", "水流", "風兒", "陽光"], ans: 2, level: "直接提取" },
+        { q: "課文最後一段提到「世界新奇又美好」，主要的原因是什麼？", options: ["可以一直玩", "種子能到處生長，展現生命力", "陽光很溫暖", "動物很可愛"], ans: 1, level: "直接提取" },
+        { q: "根據課文，如果今天完全沒有風，哪種種子的旅行會受到最大影響？", options: ["鬼針草", "昭和草", "鳳仙花", "椰子"], ans: 1, level: "直接推斷" },
+        { q: "這首詩使用了許多擬人化手法，以下哪個不是？", options: ["坐上狗巴士", "頂著小白傘", "天氣好，陽光暖", "種子出發去旅行"], ans: 2, level: "比較評估" }
+    ]},
+    { id: 'L2', title: "L2 小水滴愛上探險", questions: [
+        { q: "小水滴泡泡把在荷葉上的經驗比喻成什麼？", options: ["溜滑梯", "像珍珠一樣滾動", "坐雲霄飛車", "游泳"], ans: 1, level: "直接提取" },
+        { q: "波波第一次向下跳後，經歷了哪些地方？", options: ["大樹、馬路、河裡、大海", "荷葉、花園、沙漠", "雲朵、月亮、星星", "只有大海"], ans: 0, level: "直接提取" },
+        { q: "雲媽媽告訴波波「水」對萬物有什麼重要性？", options: ["讓天空更藍", "植物會開花，小動物有水喝", "讓太陽公公休息", "讓風兒吹動"], ans: 1, level: "直接提取" },
+        { q: "波波最後為什麼願意再去探險？", options: ["因為他不怕大海了", "因為他想念泡泡", "因為他想去沙漠幫忙", "因為太陽公公強迫他"], ans: 2, level: "直接提取" },
+        { q: "「沙漠開出一片美麗的花海」主要歸功於什麼？", options: ["太陽太強", "許多小水滴集合成雨水落下", "風太大", "仙人掌變魔術"], ans: 1, level: "直接提取" },
+        { q: "波波的性格在故事中有了什麼樣的轉變？", options: ["從愛玩變安靜", "從害怕失敗變勇敢付出", "從聽話變調皮", "從大方變小氣"], ans: 1, level: "詮釋整合" }
+    ]},
+    { id: 'L3', title: "L3 紫斑蝶向北飛", questions: [
+        { q: "紫斑蝶大規模移動的方向是哪裡？", options: ["向東", "向南", "向西", "向北"], ans: 3, level: "直接提取" },
+        { q: "課文中形容飛行時「好像在溜滑梯」是因為什麼？", options: ["真的有溜滑梯", "順著風飛行很輕鬆", "翅膀受傷了", "在玩遊戲"], ans: 1, level: "直接提取" },
+        { q: "紫斑蝶在飛行途中遇到了哪些困難？", options: ["大雨和可怕的鳥", "大雪和獵人", "地震和火災", "迷路"], ans: 0, level: "直接提取" },
+        { q: "誰在隊伍的前面帶領大家？", options: ["蝴蝶爸爸", "蝴蝶姐姐", "蝴蝶老師", "蝴蝶國王"], ans: 1, level: "直接提取" },
+        { q: "為什麼大家聚在一起飛就不會覺得累？", options: ["可以輪流睡覺", "互相鼓勵，有團結的力量", "距離變短了", "可以吃東西"], ans: 1, level: "直接提取" },
+        { q: "本課主要想傳遞什麼樣的精神？", options: ["競爭求勝", "冒險患難與同心協力", "保護環境", "認識昆蟲"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'L4', title: "L4 一場雨", questions: [
+        { q: "文中提到小草喝了雨水後有什麼動作？", options: ["跳舞", "挺直了腰", "躲起來", "唱歌"], ans: 1, level: "直接提取" },
+        { q: "為什麼小河覺得這場雨「太小了」？", options: ["他想洗澡", "他想跑得更快、更遠", "他不喜歡雨", "他怕乾涸"], ans: 1, level: "直接提取" },
+        { q: "為什麼農夫說這場雨下得「不多也不少」？", options: ["因為他有帶傘", "因為雨水剛好能灌溉莊稼", "因為他討厭大雨", "因為他很忙"], ans: 1, level: "直接提取" },
+        { q: "小蚯蚓用力爬出家門是因為什麼？", options: ["家裡淹水了，快沒空氣", "想去淋雨", "肚子餓了", "找朋友"], ans: 0, level: "直接提取" },
+        { q: "這首詩中，誰對這場雨的觀點最正面？", options: ["小草", "小河", "農夫", "以上皆是"], ans: 3, level: "詮釋整合" },
+        { q: "如果雨下得非常大，連續好幾天，誰可能會最煩惱？", options: ["小河", "蚯蚓", "農夫", "以上皆是"], ans: 3, level: "直接推斷" }
+    ]},
+    { type: 'group', title: '第二單元：生活智慧王' },
+    { id: 'L5', title: "L5 笑容回來了", questions: [
+        { q: "明光在做資源回收時，為什麼會對同學大叫？", options: ["他很開心", "同學沒把回收物分類好", "他想找人玩", "他很愛生氣"], ans: 1, level: "直接提取" },
+        { q: "同學們對明光的初印象是什麼？", options: ["很愛笑", "很有禮貌", "很兇、不敢跟他對話", "很懶惰"], ans: 2, level: "直接提取" },
+        { q: "明光看到愛心媽媽如何對待同學？", options: ["嚴厲指責", "帶著微笑說「沒關係」", "不理不睬", "幫同學寫作業"], ans: 1, level: "直接提取" },
+        { q: "明光學會了什麼話來代替大叫？", options: ["「請分類好喔，謝謝！」", "「走開！」", "「不要管我！」", "「老師來了！」"], ans: 0, level: "直接提取" },
+        { q: "文題「笑容回來了」中的笑容是指誰？", options: ["老師", "明光和他的同學們", "愛心媽媽", "校長"], ans: 1, level: "詮釋整合" },
+        { q: "這課教導我們人際關係中什麼最重要？", options: ["努力讀書", "說話的語氣與態度", "跑得快", "穿得漂亮"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'L6', title: "L6 好好的說話", questions: [
+        { q: "這封信是語安寫給誰的？", options: ["老師", "小晴", "家成", "媽媽"], ans: 1, level: "直接提取" },
+        { q: "家成第一次回答老師「去踢球」時，漏掉了什麼重要訊息？", options: ["他的球在哪裡", "他要先去上廁所", "誰陪他去", "什麼時候去"], ans: 1, level: "直接提取" },
+        { q: "老師為什麼建議家成要「好好的說話」？", options: ["怕他聲音太小", "為了讓別人聽得清楚、明白", "怕他吵架", "為了考高分"], ans: 1, level: "直接提取" },
+        { q: "語安在信中提到台南的什麼很有名？", options: ["玩具", "美食", "學校", "天氣"], ans: 1, level: "直接提取" },
+        { q: "家成第二次的回答比第一次好在哪裡？", options: ["比較長", "有邏輯且完整", "比較大聲", "用了成語"], ans: 1, level: "直接推斷" },
+        { q: "下列哪種說法符合「好好的說話」？", options: ["「喂，給我水！」", "「請給我一杯水，謝謝。」", "「水！」", "「你為什麼不給我水？」"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'L7', title: "L7 色彩變變變", questions: [
+        { q: "妹妹在畫圖時，發現少了一種什麼顏色的顏料？", options: ["紅色", "藍色", "綠色", "黃色"], ans: 2, level: "直接提取" },
+        { q: "根據姐姐的說法，藍色加黃色可以變出什麼顏色？", options: ["紫色", "橘色", "綠色", "黑色"], ans: 2, level: "直接提取" },
+        { q: "想要畫出「橘色的夕陽」，應該用哪兩種顏色混合？", options: ["紅＋黃", "紅＋藍", "黃＋藍", "紅＋白"], ans: 0, level: "直接提取" },
+        { q: "文中形容色彩在哪裡「跳舞」？", options: ["在天空中", "在調色盤和圖畫紙上", "在水杯裡", "在窗戶上"], ans: 1, level: "直接提取" },
+        { q: "這一課最主要的目的是什麼？", options: ["介紹水彩的品牌", "教導三原色混合的常識", "讚美妹妹畫得好", "說明畫畫很困難"], ans: 1, level: "詮釋整合" },
+        { q: "如果妹妹想畫「紫色的葡萄」，她該怎麼做？", options: ["用紅加藍", "用紅加黃", "買新的顏料", "用黃加藍"], ans: 0, level: "直接推斷" }
+    ]},
+    { type: 'group', title: '第三單元：魔法實驗室' },
+    { id: 'L8', title: "L8 孵蛋的男孩", questions: [
+        { q: "老師覺得愛迪生是個怎麼樣的小孩？", options: ["很乖巧", "愛問奇怪問題、很奇怪", "體育很好", "寫字很漂亮"], ans: 1, level: "直接提取" },
+        { q: "愛迪生為什麼要蹲在草堆裡孵蛋？", options: ["他想吃蛋", "他想親自驗證母雞孵蛋的道理", "他沒地方坐", "他在躲貓貓"], ans: 1, level: "直接提取" },
+        { q: "愛迪生小時候的綽號或行為表現出他有什麼特質？", options: ["愛搗蛋", "充滿好奇心", "愛睡覺", "很會唱歌"], ans: 1, level: "直接提取" },
+        { q: "媽媽對愛迪生的態度是？", options: ["嚴厲處罰", "耐心引導並鼓勵他思考", "不理不睬", "叫他安靜"], ans: 1, level: "直接提取" },
+        { q: "為什麼愛迪生後來能成為偉大的發明家？", options: ["因為他很有錢", "因為他從小就具備觀察與實驗的精神", "因為他運氣好", "因為他不用上學"], ans: 1, level: "直接推斷" },
+        { q: "你覺得愛迪生「孵蛋」的行為是：", options: ["浪費時間", "勇敢嘗試的精神", "笨笨的行為", "為了出名"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'L9', title: "L9 點亮世界的人", questions: [
+        { q: "在電燈普及前，人們晚上主要用什麼照明？", options: ["手電筒", "油燈或蠟燭", "月光", "螢火蟲"], ans: 1, level: "直接提取" },
+        { q: "愛迪生為了找電燈的燈絲，嘗試了多少種材料？", options: ["幾十種", "幾百種", "一千多種", "三種"], ans: 2, level: "直接提取" },
+        { q: "當愛迪生失敗時，他的助手怎麼想？", options: ["覺得是在排除錯誤，離成功更近", "覺得很沮喪、白費力氣", "覺得很開心", "想換工作"], ans: 1, level: "直接提取" },
+        { q: "愛迪生最後發現什麼材料最適合做燈絲？", options: ["棉線", "頭髮", "竹子纖維", "鐵絲"], ans: 2, level: "直接提取" },
+        { q: "為什麼愛迪生被稱為「點亮世界的人」？", options: ["因為他愛玩火", "因為他發明的電燈改變了人類生活", "因為他長得很亮", "因為他家有很多燈"], ans: 1, level: "詮釋整合" },
+        { q: "愛迪生的故事告訴我們面對挫折應有的態度是？", options: ["換個簡單的事做", "堅持到底，從失敗中學習", "找別人幫忙做", "放棄"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'L10', title: "L10 醜小鴨", questions: [
+        { q: "醜小鴨一出生時，大家對他的長相評價如何？", options: ["很可愛", "又大又醜，很不一樣", "很強壯", "顏色很鮮艷"], ans: 1, level: "直接提取" },
+        { q: "醜小鴨離開家後，在野外遇到了什麼危險？", options: ["獵人的獵狗", "大灰狼", "老虎", "獅子"], ans: 0, level: "直接提取" },
+        { q: "醜小鴨在農家時，母雞和貓為什麼看不起他？", options: ["因為他太高", "因為他不會生蛋也不會抓老鼠", "因為他吃太多", "因為他會飛"], ans: 1, level: "直接提取" },
+        { q: "醜小鴨什麼時候發現自己是天鵝？", options: ["剛出生", "看到天鵝飛過時", "春天在水面看到倒影時", "被農夫救的時候"], ans: 2, level: "直接提取" },
+        { q: "故事中的「冬天」象徵什麼？", options: ["愉快的假期", "人生的困境與磨難", "玩雪的時間", "睡覺的季節"], ans: 1, level: "詮釋整合" },
+        { q: "醜小鴨的故事給我們什麼啟示？", options: ["要整容", "不要因為一時的挫折或外表自卑，要有信心", "要趕快長大", "鴨子和天鵝是親戚"], ans: 1, level: "比較評估" }
+    ]},
+    { type: 'group', title: '第四單元：經典變奏曲' },
+    { id: 'L11', title: "L11 老鼠開會", questions: [
+        { q: "老鼠們為什麼要開會？", options: ["為了分配乳酪", "為了商量怎麼對付大貓", "為了搬家", "為了選首領"], ans: 1, level: "直接提取" },
+        { q: "哪一隻老鼠提議在貓脖子上掛鈴鐺？", options: ["年老的老鼠", "年輕的小老鼠", "最胖的老鼠", "最勇敢的老鼠"], ans: 1, level: "直接提取" },
+        { q: "掛鈴鐺的「好處」是什麼？", options: ["貓會變漂亮", "貓走路有聲音，老鼠可以提早躲開", "貓會變笨", "鈴鐺可以當玩具"], ans: 1, level: "直接提取" },
+        { q: "最後誰去執行掛鈴鐺的任務？", options: ["小老鼠", "老老鼠", "沒人敢去", "大家一起去"], ans: 2, level: "直接提取" },
+        { q: "為什麼老老鼠要問：「誰去掛鈴鐺？」", options: ["他想幫忙", "他想提醒大家計畫要能執行才有意義", "他耳朵不好", "他想要鈴鐺"], ans: 1, level: "詮釋整合" },
+        { q: "這個故事可以用哪個成語來形容？", options: ["紙上談兵", "守株待兔", "狐假虎威", "亡羊補牢"], ans: 0, level: "直接推斷" }
+    ]},
+    { id: 'L12', title: "L12 小三隻豬的新房子", questions: [
+        { q: "豬大哥的房子為什麼會燒掉？", options: ["大野狼放火", "他自己不小心忘了關火", "太陽太大", "弟弟放火"], ans: 1, level: "直接提取" },
+        { q: "豬二哥的房子遇到土石流，是因為他做了什麼事？", options: ["挖地洞", "亂砍樹蓋房子，導致水土流失", "蓋在河邊", "房子太重"], ans: 1, level: "直接提取" },
+        { q: "豬小弟的房子是因為什麼原因倒塌的？", options: ["風吹", "火燒", "地震", "水災"], ans: 2, level: "直接提取" },
+        { q: "這劇本中的大野狼角色與傳統童話有什麼不同？", options: ["變更兇了", "變成了救人的英雄", "變聰明了", "變得很懶"], ans: 1, level: "比較評估" },
+        { q: "故事最後，三隻小豬對大野狼說了什麼？", options: ["「快跑！」", "「謝謝你救了我們！」", "「走開！」", "「還我房子！」"], ans: 1, level: "詮釋整合" },
+        { q: "這個劇本改編主要是想教導我們什麼知識？", options: ["建築美學", "防災避難與環境保護", "煮飯要關火", "認識野狼"], ans: 1, level: "比較評估" }
+    ]},
+    { type: 'group', title: '進階閱讀' },
+    { id: 'R1', title: "來閱讀(一) 大家來抱抱", questions: [
+        { q: "無尾熊為什麼想推廣「抱抱運動」？", options: ["想練習力氣", "覺得抱抱能傳遞溫暖和友愛", "想睡覺", "想要吃樹葉"], ans: 1, level: "直接提取" },
+        { q: "蛇為什麼拒絕抱抱？", options: ["怕弄痛別人", "他沒有手，且抱人像是在抓獵物", "他很害羞", "他怕熱"], ans: 1, level: "直接提取" },
+        { q: "動物們為什麼對抱刺蝟感到猶豫？", options: ["他太臭了", "他身上有尖尖的刺", "他不愛笑", "他跑太快"], ans: 1, level: "直接提取" },
+        { q: "臭鼬提議要抱抱時，大家的反應是什麼？", options: ["開心答應", "紛紛走避，因為怕臭", "大聲鼓掌", "沒聽見"], ans: 1, level: "直接提取" },
+        { q: "這個故事說明了什麼？", options: ["每個人的需求不同，不能強求一致", "抱抱是唯一溝通方式", "無尾熊很愛管閒事", "刺蝟很可憐"], ans: 0, level: "詮釋整合" }
+    ]},
+    { id: 'R2', title: "來閱讀(二) 大波斯的種子", questions: [
+        { q: "大波斯種子在土裡夢見了什麼？", options: ["下大雪", "自己開出五彩繽紛的花", "變成了石頭", "遇到毛毛蟲"], ans: 1, level: "直接提取" },
+        { q: "誰在土裡叫醒種子，鼓勵它向上爬？", options: ["蚯蚓", "太陽", "風兒", "螞蟻"], ans: 0, level: "直接提取" },
+        { q: "種子發芽後，第一眼看到的「大銀幕」是指什麼？", options: ["電視機", "廣大的藍天與世界", "鏡子", "牆壁"], ans: 1, level: "直接提取" },
+        { q: "為了開花，種子需要克服什麼？", options: ["黑暗與厚厚的泥土", "蜜蜂的攻擊", "小鳥的吵鬧", "玩耍的誘惑"], ans: 0, level: "直接提取" },
+        { q: "這篇文章把種子的成長比喻成什麼過程？", options: ["一場遊戲", "追逐夢想並努力實現的過程", "睡覺的過程", "游泳的過程"], ans: 1, level: "詮釋整合" }
+    ]},
+    { type: 'group', title: '語文自學樂園' },
+    { id: 'S1', title: "自學樂園(一) 走進大自然", questions: [
+        { q: "詩人走在稻田裡時，看到了什麼景象？", options: ["稻子在唱歌", "金黃飽滿的稻子彎下了腰", "稻子枯萎了", "農夫在睡覺"], ans: 1, level: "直接提取" },
+        { q: "在小溪邊，詩人用什麼方式與大自然互動？", options: ["游泳", "輕輕撥動清澈冰涼的溪水", "喝水", "釣魚"], ans: 1, level: "直接提取" },
+        { q: "詩中提到的「美妙響亮」是指什麼聲音？", options: ["汽車聲", "蟲兒鳥兒的叫聲", "唱歌聲", "鼓聲"], ans: 1, level: "直接提取" },
+        { q: "為什麼作者說稻子「彎下了腰」？", options: ["因為稻子累了", "形容稻穗成熟下垂的樣子", "因為風太大", "稻子在敬禮"], ans: 1, level: "詮釋整合" },
+        { q: "整首詩表達了作者對大自然什麼樣的情懷？", options: ["害怕與躲避", "喜愛、親近與讚美", "觀察與實驗", "環境污染"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'S2', title: "自學樂園(二) 曹沖秤象", questions: [
+        { q: "為什麼當時的人覺得秤大象很困難？", options: ["大象會亂跑", "沒有夠大的秤能秤起整隻象", "大象太貴了", "沒人想秤"], ans: 1, level: "直接提取" },
+        { q: "曹沖想到用什麼原理來秤象？", options: ["槓桿原理", "浮力(排水量)原理", "彈簧原理", "壓力原理"], ans: 1, level: "直接提取" },
+        { q: "曹沖在船上刻線的目的是什麼？", options: ["裝飾船隻", "記錄大象上船後水位的高度", "記錄日期", "練習畫線"], ans: 1, level: "直接提取" },
+        { q: "最後是怎麼得到大象重量的？", options: ["猜測", "把船上的石頭分別秤重後加總", "跳一跳", "秤大象的腳"], ans: 1, level: "直接提取" },
+        { q: "曹沖能想到這個辦法，說明他具有什麼特質？", options: ["很有錢", "觀察細微且聰明伶俐", "體力很好", "運氣極佳"], ans: 1, level: "直接推斷" }
+    ]},
+    { id: 'S3', title: "自學樂園(三) 不一樣的醫生", questions: [
+        { q: "這位「不一樣的醫生」是指哪種動物？", options: ["貓頭鷹", "治療犬(狗)", "猴子", "鸚鵡"], ans: 1, level: "直接提取" },
+        { q: "牠們工作的地點通常在哪裡？", options: ["醫院或養老院", "遊樂園", "馬戲團", "警察局"], ans: 0, level: "直接提取" },
+        { q: "這些動物醫生需要具備什麼特質？", options: ["很會吠叫", "經過訓練且溫順、親近人", "會抓壞人", "跑得很快"], ans: 1, level: "直接提取" },
+        { q: "病人跟這些「醫生」互動後，會有什麼改變？", options: ["變得很害怕", "心情變愉快，有助於病情好轉", "變得很累", "想養很多狗"], ans: 1, level: "直接提取" },
+        { q: "為什麼說牠們是「醫生」？", options: ["因為牠們會穿白袍", "因為牠們能療癒人的心靈與陪伴", "因為牠們會打針", "因為牠們認識很多藥"], ans: 1, level: "比較評估" }
+    ]},
+    { id: 'S4', title: "自學樂園(四) 快樂的志工", questions: [
+        { q: "志工在工作中最大的特色是什麼？", options: ["薪水很高", "自願付出、不拿酬勞", "每天都要加班", "穿制服很帥"], ans: 1, level: "直接提取" },
+        { q: "學校裡的「導護志工」主要負責什麼？", options: ["幫同學寫功課", "維護學生上放學的交通安全", "煮午餐", "修理桌椅"], ans: 1, level: "直接提取" },
+        { q: "擔任志工能體會到什麼樣的快樂？", options: ["買東西的快樂", "助人為快樂之本", "睡覺的快樂", "中獎的快樂"], ans: 1, level: "直接提取" },
+        { q: "為什麼社會需要志工？", options: ["因為政府沒錢", "因為志工能補足人力並散播愛心", "因為志工很閒", "因為志工比較聰明"], ans: 1, level: "詮釋整合" },
+        { q: "如果你也想當小志工，在班上可以做什麼？", options: ["幫忙整理圖書", "幫忙關燈省電", "幫同學收作業", "以上皆是"], ans: 3, level: "比較評估" }
+    ]}
+];
+
+let state = { currentQuiz: null, answers: {}, attempts: {}, totalWrong: 0 };
+
+function init() {
+    const list = document.getElementById('nav-list');
+    quizData.forEach(item => {
+        if (item.type === 'group') {
+            const div = document.createElement('div');
+            div.className = 'nav-group-title';
+            div.innerText = item.title;
+            list.appendChild(div);
+        } else {
+            const btn = document.createElement('button');
+            btn.className = 'nav-btn';
+            btn.innerText = item.title;
+            btn.id = 'nav-' + item.id;
+            btn.onclick = () => loadQuiz(item);
+            list.appendChild(btn);
+        }
+    });
+    document.getElementById('submit-btn').onclick = calculateScore;
+}
+
+function loadQuiz(lesson) {
+    state = { currentQuiz: lesson, answers: {}, attempts: {}, totalWrong: 0 };
+    document.getElementById('welcome').classList.add('hidden');
+    document.getElementById('results-area').classList.add('hidden');
+    document.getElementById('quiz-area').classList.remove('hidden');
+    document.getElementById('quiz-title').innerText = lesson.title;
+    document.getElementById('quiz-count').innerText = `共 ${lesson.questions.length} 題`;
+
+    const container = document.getElementById('questions');
+    container.innerHTML = '';
+    lesson.questions.forEach((q, i) => {
+        state.attempts[i] = 0;
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.innerHTML = `
+            <div class="question-header">
+                <span class="q-num">${i + 1}</span>
+                <p class="q-text">${q.q}</p>
+                <span class="level-tag">${q.level}</span>
+            </div>
+            <div id="options-${i}">
+                ${q.options.map((opt, oi) => `<button class="option-btn" onclick="selectOption(${i}, ${oi})">(${oi+1}) ${opt}</button>`).join('')}
+            </div>
+            <div id="feed-${i}" class="feedback"></div>
+        `;
+        container.appendChild(div);
+    });
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.id === 'nav-' + lesson.id));
+    window.scrollTo(0,0);
+}
+
+window.selectOption = function(qIdx, oIdx) {
+    if (state.answers[qIdx] !== undefined) return;
+    const q = state.currentQuiz.questions[qIdx];
+    const feed = document.getElementById(`feed-${qIdx}`);
+    const btns = document.getElementById(`options-${qIdx}`).querySelectorAll('.option-btn');
+
+    if (oIdx === q.ans) {
+        state.answers[qIdx] = oIdx;
+        btns[oIdx].classList.add('correct');
+        feed.innerHTML = state.attempts[qIdx] === 0 ? "🎯 一次就對！" : "👌 答對了！";
+        feed.className = "feedback"; 
+        feed.style.display = "block";
+        feed.style.color = "var(--success)";
+        btns.forEach(b => b.disabled = true);
+    } else {
+        if (!btns[oIdx].classList.contains('incorrect')) {
+            btns[oIdx].classList.add('incorrect');
+            state.attempts[qIdx]++;
+            state.totalWrong++;
+            feed.innerHTML = "❌ 再試試看！";
+            feed.style.display = "block";
+            feed.style.color = "var(--danger)";
+        }
+    }
+}
+
+function calculateScore() {
+    const totalQ = state.currentQuiz.questions.length;
+    if (Object.keys(state.answers).length < totalQ) {
+        if (!confirm("還有題目未完成，確定交卷？")) return;
+    }
+
+    let earned = 0, max = 0;
+    state.currentQuiz.questions.forEach((q, i) => {
+        const w = WEIGHTS[q.level] || 10;
+        max += w;
+        if (state.answers[i] !== undefined) {
+            const m = state.attempts[i] === 0 ? 1 : (state.attempts[i] === 1 ? 0.8 : 0.5);
+            earned += w * m;
+        }
+    });
+
+    const score = Math.round((earned/max)*100);
+    document.getElementById('quiz-area').classList.add('hidden');
+    document.getElementById('results-area').classList.remove('hidden');
+    document.getElementById('score-val').innerText = score;
+    document.getElementById('stat-correct').innerText = Object.keys(state.answers).length;
+    document.getElementById('stat-wrong').innerText = state.totalWrong;
+    window.scrollTo(0,0);
+}
+
+window.onload = init;
+</script>
+</body>
+</html>
